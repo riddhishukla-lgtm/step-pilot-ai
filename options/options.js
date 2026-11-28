@@ -6,6 +6,11 @@ const addBtn = document.getElementById("add-domain-btn");
 const addError = document.getElementById("add-error");
 const domainList = document.getElementById("domain-list");
 
+const apiKeyInput = document.getElementById("api-key-input");
+const saveKeyBtn = document.getElementById("save-key-btn");
+const clearKeyBtn = document.getElementById("clear-key-btn");
+const apiKeyStatus = document.getElementById("api-key-status");
+
 function renderList(allowlist) {
   domainList.innerHTML = "";
   if (!allowlist || allowlist.length === 0) {
@@ -36,9 +41,16 @@ function renderList(allowlist) {
   }
 }
 
+function renderKeyStatus(apiKey) {
+  apiKeyStatus.textContent = apiKey
+    ? `Key saved (ends in ...${apiKey.slice(-4)}).`
+    : "No key saved.";
+}
+
 async function loadState() {
   const state = await sendToBackground(MESSAGE_TYPES.GET_STATE);
   renderList(state?.allowlist ?? []);
+  renderKeyStatus(state?.aiApiKey ?? "");
 }
 
 addBtn.addEventListener("click", async () => {
@@ -61,6 +73,23 @@ addBtn.addEventListener("click", async () => {
 
 domainInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") addBtn.click();
+});
+
+saveKeyBtn.addEventListener("click", async () => {
+  const apiKey = apiKeyInput.value.trim();
+  if (!apiKey) return;
+  await sendToBackground(MESSAGE_TYPES.UPDATE_SETTINGS, { aiApiKey: apiKey });
+  apiKeyInput.value = "";
+  renderKeyStatus(apiKey);
+});
+
+clearKeyBtn.addEventListener("click", async () => {
+  await sendToBackground(MESSAGE_TYPES.UPDATE_SETTINGS, { aiApiKey: "" });
+  renderKeyStatus("");
+});
+
+apiKeyInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") saveKeyBtn.click();
 });
 
 loadState();

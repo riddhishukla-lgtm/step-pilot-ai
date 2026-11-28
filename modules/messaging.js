@@ -24,6 +24,7 @@ export const MESSAGE_TYPES = Object.freeze({
   MOCK_PORTAL_READY: "MOCK_PORTAL_READY",
   LOAD_EXERCISE: "LOAD_EXERCISE",
   EXERCISE_ACK: "EXERCISE_ACK",
+  SHOW_SUGGESTION: "SHOW_SUGGESTION",
 
   // real-portal (allowlisted) content script -> background, read-only
   PORTAL_SCAN_RESULT: "PORTAL_SCAN_RESULT"

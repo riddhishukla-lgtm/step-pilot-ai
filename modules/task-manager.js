@@ -6,6 +6,8 @@
 // without touching the popup/background messaging plumbing.
 
 import { getState, setState, appendLog } from "./storage.js";
+import { classifyExercise } from "./exercise-classifier.js";
+import { generateSuggestion } from "./ai-reasoning.js";
 
 const STEP_DELAY_MS = 1200;
 const INTERRUPT_POLL_MS = 100;
@@ -21,6 +23,7 @@ export class TaskManager {
     this._paused = false;
     this._stopRequested = false;
     this._mockPortalTabId = null;
+    this._currentAbort = null;
   }
 
   setMockPortalTab(tabId) {
@@ -93,6 +96,7 @@ export class TaskManager {
     }
     this._stopRequested = true;
     this._paused = false;
+    this._currentAbort?.abort();
   }
 
   // Polls in small increments instead of one long sleep, so pause()/stop()
@@ -120,7 +124,11 @@ export class TaskManager {
       await appendLog(`Working on exercise ${exerciseNumber}...`, "info");
       await this._emit();
 
-      await this._dispatchToMockPortal(exerciseNumber);
+      const exerciseData = await this._dispatchToMockPortal(exerciseNumber);
+      if (exerciseData) {
+        await this._classifyAndSuggest(exerciseNumber, exerciseData);
+      }
+
       const outcome = await this._interruptibleWait(STEP_DELAY_MS);
       if (outcome === "stopped") break;
       if (outcome === "paused") {
@@ -150,14 +158,67 @@ export class TaskManager {
   }
 
   async _dispatchToMockPortal(exerciseNumber) {
-    if (!this._mockPortalTabId) return;
+    if (!this._mockPortalTabId) return null;
     try {
-      await chrome.tabs.sendMessage(this._mockPortalTabId, {
+      const response = await chrome.tabs.sendMessage(this._mockPortalTabId, {
         type: "LOAD_EXERCISE",
         payload: { exerciseNumber }
       });
+      return response?.exercise ?? null;
     } catch (error) {
       await appendLog("Mock portal tab is not responding (was it closed?).", "warn");
+      return null;
+    }
+  }
+
+  // Classifies the exercise locally, then — if an AI API key is configured —
+  // asks ai-reasoning.js for a suggested answer and routes it to the mock
+  // portal for display. The AI call is abortable: stop() cancels it
+  // immediately rather than letting it finish after the user stopped.
+  async _classifyAndSuggest(exerciseNumber, exerciseData) {
+    const classification = classifyExercise(exerciseData);
+    await appendLog(
+      `Exercise ${exerciseNumber} classified as "${classification.type}" ` +
+        `(${Math.round(classification.confidence * 100)}% confidence).`,
+      "info"
+    );
+    await this._emit();
+
+    const state = await getState();
+    if (!state.aiApiKey) return;
+
+    const controller = new AbortController();
+    this._currentAbort = controller;
+    const result = await generateSuggestion(classification, {
+      prompt: exerciseData.prompt,
+      choices: exerciseData.choices,
+      apiKey: state.aiApiKey,
+      signal: controller.signal
+    });
+    this._currentAbort = null;
+
+    if (this._stopRequested) return; // stopped mid-request — don't log/display anything
+
+    if (result.suggestion) {
+      await appendLog(`AI suggestion for exercise ${exerciseNumber}: ${result.suggestion}`, "success");
+    } else {
+      await appendLog(`No AI suggestion for exercise ${exerciseNumber}: ${result.reasoning}`, "warn");
+    }
+    await this._emit();
+
+    if (!this._mockPortalTabId) return;
+    try {
+      await chrome.tabs.sendMessage(this._mockPortalTabId, {
+        type: "SHOW_SUGGESTION",
+        payload: {
+          exerciseNumber,
+          classification: classification.type,
+          suggestion: result.suggestion,
+          reasoning: result.reasoning
+        }
+      });
+    } catch (error) {
+      // Tab may have closed since — the session log already has the info.
     }
   }
 

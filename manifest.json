@@ -2,9 +2,10 @@
   "manifest_version": 3,
   "name": "STEP Pilot AI",
   "version": "0.1.0",
-  "description": "Modular AI-powered English learning copilot. Phase 1: extension foundation and local demo portal.",
+  "description": "Modular AI-powered English learning copilot. Phase 2: local exercise classification and AI-generated answer suggestions.",
 
   "permissions": ["storage", "scripting"],
+  "host_permissions": ["https://api.anthropic.com/*"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
 
   "action": {

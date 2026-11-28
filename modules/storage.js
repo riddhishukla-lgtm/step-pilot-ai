@@ -15,7 +15,8 @@ export const DEFAULT_STATE = {
   currentExercise: null,
   progress: { completed: 0, total: 0 },
   allowlist: [], // array of { domain, addedAt }
-  log: [] // array of { timestamp, level, message }
+  log: [], // array of { timestamp, level, message }
+  aiApiKey: "" // Anthropic API key, user-supplied via the options page
 };
 
 export async function getState() {

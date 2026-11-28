@@ -55,7 +55,8 @@ h1 {
   margin-top: 14px;
 }
 
-input[type="text"] {
+input[type="text"],
+input[type="password"] {
   flex: 1;
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -66,9 +67,37 @@ input[type="text"] {
   font-family: inherit;
 }
 
-input[type="text"]:focus {
+input[type="text"]:focus,
+input[type="password"]:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.card + .card {
+  margin-top: 20px;
+}
+
+.key-status {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.remove-btn {
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  background: var(--danger);
+  color: white;
 }
 
 .btn {
@@ -115,21 +144,6 @@ input[type="text"]:focus {
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 13px;
-}
-
-.domain-list .remove-btn {
-  background: transparent;
-  border: 1px solid var(--danger);
-  color: var(--danger);
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.domain-list .remove-btn:hover {
-  background: var(--danger);
-  color: white;
 }
 
 .empty-state {

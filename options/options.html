@@ -26,6 +26,26 @@
 
       <ul id="domain-list" class="domain-list"></ul>
     </section>
+
+    <section class="card">
+      <h2>AI assistance</h2>
+      <p class="hint">
+        Add an Anthropic API key to enable AI-generated answer suggestions during a session.
+        The key is stored only in this browser (<code>chrome.storage.local</code>) and is used
+        solely to call Anthropic's API directly — it is never sent anywhere else. Suggestions
+        are shown under each exercise for your own review; they are never written into the
+        answer field or submitted automatically. Classification still works without a key.
+      </p>
+
+      <div class="add-row">
+        <input type="password" id="api-key-input" placeholder="sk-ant-..." autocomplete="off" />
+        <button id="save-key-btn" class="btn btn-primary">Save</button>
+      </div>
+      <div class="add-row">
+        <span id="api-key-status" class="key-status">No key saved.</span>
+        <button id="clear-key-btn" class="remove-btn">Remove key</button>
+      </div>
+    </section>
   </div>
 
   <script type="module" src="options.js"></script>

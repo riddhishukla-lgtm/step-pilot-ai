@@ -8,6 +8,8 @@
   --accent: #6366f1;
   --accent-soft: rgba(99, 102, 241, 0.18);
   --success: #22c55e;
+  --ai-accent: #a78bfa;
+  --ai-soft: rgba(167, 139, 250, 0.12);
 }
 
 * {
@@ -95,6 +97,62 @@ body {
 .exercise-card .exercise-status {
   margin-top: 10px;
   font-size: 12px;
+  color: var(--text-dim);
+}
+
+.exercise-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.exercise-choices .choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.exercise-choices .choice:hover {
+  border-color: var(--accent);
+}
+
+.ai-suggestion {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--ai-soft);
+  border: 1px solid var(--ai-accent);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.ai-suggestion-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: var(--ai-accent);
+}
+
+.ai-suggestion-type {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.ai-suggestion-text {
+  margin: 6px 0 0;
+  color: var(--text);
+}
+
+.ai-suggestion-reasoning {
+  margin: 4px 0 0;
+  font-size: 11px;
   color: var(--text-dim);
 }
 
