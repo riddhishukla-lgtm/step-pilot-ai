@@ -59,7 +59,12 @@ export async function generateSuggestion(classification, context) {
       headers: {
         "content-type": "application/json",
         "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01"
+        "anthropic-version": "2023-06-01",
+        // Anthropic requires this explicit opt-in for requests sent directly
+        // from a browser (as opposed to a server) — without it, the API
+        // rejects the request with a CORS/auth error before even checking
+        // the key. The user's own key never leaves their browser either way.
+        "anthropic-dangerous-direct-browser-access": "true"
       },
       body: JSON.stringify({
         model: DEFAULT_MODEL,
