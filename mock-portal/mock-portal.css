@@ -1,0 +1,120 @@
+:root {
+  --bg: #0f1115;
+  --surface: #1a1d24;
+  --surface-alt: #22262f;
+  --border: #2e333d;
+  --text: #e6e8eb;
+  --text-dim: #9aa1ac;
+  --accent: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --success: #22c55e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.portal-header {
+  padding: 32px 24px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.portal-header h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.portal-header p {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.exercise-list {
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.exercise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.exercise-card .exercise-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.exercise-card .exercise-title h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.exercise-card .exercise-kind {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+
+.exercise-card .exercise-prompt {
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: var(--text-dim);
+}
+
+.exercise-card input[type="text"],
+.exercise-card textarea {
+  width: 100%;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.exercise-card .exercise-status {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.exercise-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.exercise-card.completed {
+  border-color: var(--success);
+}
+
+.exercise-card.completed .exercise-status {
+  color: var(--success);
+}
+
+.portal-footer {
+  max-width: 720px;
+  margin: 0 auto 32px;
+  padding: 0 24px;
+  color: var(--text-dim);
+  font-size: 12px;
+}

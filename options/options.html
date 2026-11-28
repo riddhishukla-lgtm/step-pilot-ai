@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>STEP Pilot AI — Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="options-page">
+    <h1>STEP Pilot AI — Settings</h1>
+
+    <section class="card">
+      <h2>Allowed real-portal domains</h2>
+      <p class="hint">
+        Domains added here get a <strong>read-only</strong> helper script that scans the page
+        structure for learning assistance and shows a summary for your own review. It never
+        fills in fields, clicks anything, or submits answers. The autonomous demo workflow only
+        runs on the bundled mock portal.
+      </p>
+
+      <div class="add-row">
+        <input type="text" id="domain-input" placeholder="example.com" />
+        <button id="add-domain-btn" class="btn btn-primary">Add domain</button>
+      </div>
+      <p id="add-error" class="error-text"></p>
+
+      <ul id="domain-list" class="domain-list"></ul>
+    </section>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

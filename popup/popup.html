@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>STEP Pilot AI</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark">SP</span>
+        <div>
+          <h1>STEP Pilot AI</h1>
+          <p class="subtitle">English learning copilot</p>
+        </div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="enabled-toggle" />
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+      </label>
+    </header>
+
+    <section class="status-row">
+      <span id="status-dot" class="status-dot status-idle"></span>
+      <span id="status-label">Idle</span>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Exercise range</h2>
+      <div class="field-row">
+        <div class="field">
+          <label for="start-exercise">Start</label>
+          <input type="number" id="start-exercise" min="1" value="1" />
+        </div>
+        <div class="field">
+          <label for="end-exercise">End</label>
+          <input type="number" id="end-exercise" min="1" value="10" />
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Controls</h2>
+      <div class="controls-row">
+        <button id="start-btn" class="btn btn-primary">Start</button>
+        <button id="pause-btn" class="btn btn-secondary">Pause</button>
+        <button id="stop-btn" class="btn btn-danger">Stop</button>
+      </div>
+      <button id="open-portal-btn" class="btn btn-ghost btn-full">Open mock portal</button>
+      <p class="server-hint">Requires the local server: <code>python3 scripts/serve.py</code></p>
+    </section>
+
+    <section class="panel">
+      <div class="progress-header">
+        <h2 class="panel-title">Progress</h2>
+        <span id="progress-label">0 / 0</span>
+      </div>
+      <div class="progress-bar">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Activity log</h2>
+      <div id="activity-log" class="activity-log"></div>
+    </section>
+
+    <section class="panel">
+      <label class="checkbox-row">
+        <input type="checkbox" id="background-processing" />
+        <span>Keep running when popup is closed</span>
+      </label>
+    </section>
+
+    <footer class="app-footer">
+      <a id="open-options" href="#">Manage allowed real-portal domains</a>
+    </footer>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
