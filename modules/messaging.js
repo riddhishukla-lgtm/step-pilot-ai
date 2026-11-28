@@ -27,7 +27,8 @@ export const MESSAGE_TYPES = Object.freeze({
   SHOW_SUGGESTION: "SHOW_SUGGESTION",
 
   // real-portal (allowlisted) content script -> background, read-only
-  PORTAL_SCAN_RESULT: "PORTAL_SCAN_RESULT"
+  PORTAL_SCAN_RESULT: "PORTAL_SCAN_RESULT",
+  ANALYZE_EXERCISE: "ANALYZE_EXERCISE"
 });
 
 export async function sendToBackground(type, payload = {}) {

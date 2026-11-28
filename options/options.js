@@ -1,8 +1,10 @@
 // options/options.js
 import { MESSAGE_TYPES, sendToBackground } from "../modules/messaging.js";
+import { isValidDomain, normalizeDomain, domainToOrigins } from "../modules/domain-allowlist.js";
 
 const domainInput = document.getElementById("domain-input");
 const addBtn = document.getElementById("add-domain-btn");
+const quickAddSteptestBtn = document.getElementById("quick-add-steptest-btn");
 const addError = document.getElementById("add-error");
 const domainList = document.getElementById("domain-list");
 
@@ -53,23 +55,45 @@ async function loadState() {
   renderKeyStatus(state?.aiApiKey ?? "");
 }
 
-addBtn.addEventListener("click", async () => {
+// chrome.permissions.request() must run in a context that currently has an
+// active user gesture — it does NOT survive being relayed through a
+// chrome.runtime.sendMessage hop into the background service worker. So the
+// request happens right here, synchronously within this click handler, and
+// only the already-granted domain is sent to the background afterward.
+async function addDomain(rawDomain) {
   addError.textContent = "";
-  const domain = domainInput.value.trim();
+  const domain = normalizeDomain(rawDomain || "");
   if (!domain) return;
 
-  const result = await sendToBackground(MESSAGE_TYPES.ADD_ALLOWLIST_DOMAIN, { domain });
-  if (!result) {
-    addError.textContent = "Could not reach the extension background worker.";
+  if (!isValidDomain(domain)) {
+    addError.textContent = "Enter a valid domain, e.g. example.com";
     return;
   }
-  if (!result.ok) {
-    addError.textContent = result.error || "Could not add that domain.";
+
+  let granted;
+  try {
+    granted = await chrome.permissions.request({ origins: domainToOrigins(domain) });
+  } catch (error) {
+    addError.textContent = `Permission request failed: ${error.message}`;
+    return;
+  }
+  if (!granted) {
+    addError.textContent = "Permission denied for that domain.";
+    return;
+  }
+
+  const result = await sendToBackground(MESSAGE_TYPES.ADD_ALLOWLIST_DOMAIN, { domain });
+  if (!result?.ok) {
+    addError.textContent = result?.error || "Could not reach the extension background worker.";
     return;
   }
   domainInput.value = "";
   renderList(result.allowlist);
-});
+}
+
+addBtn.addEventListener("click", () => addDomain(domainInput.value.trim()));
+
+quickAddSteptestBtn.addEventListener("click", () => addDomain("english.steptest.in"));
 
 domainInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") addBtn.click();

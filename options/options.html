@@ -14,14 +14,24 @@
       <p class="hint">
         Domains added here get a <strong>read-only</strong> helper script that scans the page
         structure for learning assistance and shows a summary for your own review. It never
-        fills in fields, clicks anything, or submits answers. The autonomous demo workflow only
-        runs on the bundled mock portal.
+        fills in fields, clicks anything, or submits answers. The autonomous Start/Pause/Stop
+        demo workflow only runs on the bundled mock portal.
+      </p>
+      <p class="hint">
+        <strong>english.steptest.in</strong> additionally gets a floating assistant overlay that
+        detects exercises (including listening exercises, using any transcript the page already
+        provides) and, only when you click "Get AI suggestion" on one, shows a classification and
+        an AI-drafted answer for you to read and type in yourself. It never writes into the real
+        page's fields or submits anything.
       </p>
 
       <div class="add-row">
         <input type="text" id="domain-input" placeholder="example.com" />
         <button id="add-domain-btn" class="btn btn-primary">Add domain</button>
       </div>
+      <button id="quick-add-steptest-btn" class="quick-add-btn">
+        Quick add: english.steptest.in (enhanced AI assistant)
+      </button>
       <p id="add-error" class="error-text"></p>
 
       <ul id="domain-list" class="domain-list"></ul>

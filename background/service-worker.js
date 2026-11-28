@@ -8,6 +8,9 @@ import { MESSAGE_TYPES } from "../modules/messaging.js";
 import { domainToOrigins, domainToMatchPatterns, contentScriptIdFor, isValidDomain, normalizeDomain } from "../modules/domain-allowlist.js";
 import { TaskManager } from "../modules/task-manager.js";
 import { MOCK_PORTAL_URL } from "../modules/constants.js";
+import { classifyExercise } from "../modules/exercise-classifier.js";
+import { generateSuggestion } from "../modules/ai-reasoning.js";
+import { processAudio } from "../modules/audio-processor.js";
 
 let popupConnected = false;
 // chrome.tabs.query({ url }) silently returns no matches unless the
@@ -79,15 +82,20 @@ async function findOrOpenMockPortalTab() {
   return created.id;
 }
 
+// The caller (options.js) already ran chrome.permissions.request() itself,
+// synchronously within the click that triggered this — that call only
+// works with an active user gesture, which this background context never
+// has, so it can't be done here. We just verify the grant actually landed
+// before registering, rather than blindly trusting the message.
 async function handleAddAllowlistDomain(rawDomain) {
   const domain = normalizeDomain(rawDomain || "");
   if (!isValidDomain(domain)) {
     return { ok: false, error: "Enter a valid domain, e.g. example.com" };
   }
 
-  const granted = await chrome.permissions.request({ origins: domainToOrigins(domain) });
-  if (!granted) {
-    return { ok: false, error: "Permission denied for that domain." };
+  const hasPermission = await chrome.permissions.contains({ origins: domainToOrigins(domain) });
+  if (!hasPermission) {
+    return { ok: false, error: "Permission was not granted for that domain." };
   }
 
   await chrome.scripting.registerContentScripts([
@@ -102,6 +110,57 @@ async function handleAddAllowlistDomain(rawDomain) {
   const allowlist = await addAllowlistDomain(domain);
   await appendLog(`Added "${domain}" to the read-only allowlist.`, "info");
   return { ok: true, allowlist };
+}
+
+// On-demand, read-only analysis for a single exercise detected by the
+// real-portal content script (see ENHANCED_AI_DOMAINS there). Unlike the
+// mock-portal TaskManager loop, this is a single request/response — the
+// user triggers it by clicking a button in that page's overlay, nothing
+// runs automatically, and nothing is ever written back into the real page.
+async function handleAnalyzeExercise(payload, sender) {
+  const { prompt = "", inputTag, choices = [], transcriptDescriptor } = payload || {};
+  const pageUrl = sender?.tab?.url ?? "a real portal page";
+
+  let effectivePrompt = prompt;
+  let transcript = null;
+  if (transcriptDescriptor) {
+    const audioResult = await processAudio(transcriptDescriptor);
+    transcript = audioResult.transcript;
+    effectivePrompt = transcript
+      ? `${prompt}\n\nTranscript: ${transcript}`
+      : `${prompt}\n\n(No transcript was found for this audio.)`;
+  }
+
+  const classification = classifyExercise({ prompt: effectivePrompt, inputTag, choices });
+  const state = await getState();
+
+  if (!state.aiApiKey) {
+    await appendLog(
+      `Classified a "${classification.type}" exercise on ${pageUrl} (no AI key set — add one in Settings for suggestions).`,
+      "info"
+    );
+    return {
+      classification: classification.type,
+      suggestion: null,
+      reasoning: "No AI API key configured — add one in Settings to enable suggestions.",
+      transcript
+    };
+  }
+
+  const result = await generateSuggestion(classification, { prompt: effectivePrompt, choices, apiKey: state.aiApiKey });
+  await appendLog(
+    result.suggestion
+      ? `AI suggestion generated for a "${classification.type}" exercise on ${pageUrl}.`
+      : `No AI suggestion for a "${classification.type}" exercise on ${pageUrl}: ${result.reasoning}`,
+    result.suggestion ? "success" : "warn"
+  );
+
+  return {
+    classification: classification.type,
+    suggestion: result.suggestion,
+    reasoning: result.reasoning,
+    transcript
+  };
 }
 
 async function handleRemoveAllowlistDomain(rawDomain) {
@@ -131,7 +190,13 @@ chrome.runtime.onConnect.addListener((port) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  handleMessage(message, sender).then(sendResponse);
+  handleMessage(message, sender).then(sendResponse, (error) => {
+    // Without this, a thrown/rejected handler leaves the sender's
+    // sendMessage promise pending forever instead of resolving with an
+    // error — exactly what happened before this fix.
+    console.error("[STEP Pilot] message handler failed:", error);
+    sendResponse({ ok: false, error: error?.message ?? "Unknown background error." });
+  });
   return true; // keep the message channel open for the async response
 });
 
@@ -202,6 +267,9 @@ async function handleMessage(message, sender) {
         "info"
       );
       return getState();
+
+    case MESSAGE_TYPES.ANALYZE_EXERCISE:
+      return handleAnalyzeExercise(payload, sender);
 
     default:
       return null;

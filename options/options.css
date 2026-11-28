@@ -100,6 +100,25 @@ input[type="password"]:focus {
   color: white;
 }
 
+.quick-add-btn {
+  width: 100%;
+  margin-top: 8px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.quick-add-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
 .btn {
   border: none;
   border-radius: 6px;
